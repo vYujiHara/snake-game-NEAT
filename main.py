@@ -58,59 +58,74 @@ def aplicar_acao(snake, acao):
 
 
 def eval_genomes(genomes, config):
+    # Fitness acumulado durante a partida e atribuido ao genoma no final.
+    RECOMPENSA_MACA = 100.0
+    RECOMPENSA_APROXIMACAO = 0.5
+    # RECOMPENSA_CURVA = 0.02  # Teste
+    PENALIDADE_PASSO = 0.05
+    PENALIDADE_COLISAO = 10.0
+    PENALIDADE_LIMITE = 10.0
+    LIMITE_SEM_COMER = 150
+
+    def distancia_manhattan(cabeca, posicao_maca):
+        return (abs(cabeca[0] - posicao_maca[0]) +
+                abs(cabeca[1] - posicao_maca[1])) / SQUARE_SIZE
+
     for genome_id, genome in genomes:
         net = neat.nn.FeedForwardNetwork.create(genome, config)
-
         snake = Snake()
         apple = Apple()
-
-        fitness = 0
-        steps = 0
+        fitness = 0.0
+        passos_sem_comer = 0
         running = True
-        
 
-        while running and steps < 1000:
-            steps += 1
-            # Get inputs for NN
-            inputs = get_inputs(snake, apple)
-
-            # Network decision
-            output = net.activate(inputs)
-            decision = output.index(max(output)) # 0: frente, 1: esquerda, 2: direita
+        while running and passos_sem_comer < LIMITE_SEM_COMER:
+            distancia_anterior = distancia_manhattan(snake.head, apple.position)
+            output = net.activate(get_inputs(snake, apple))
+            decision = output.index(max(output))
             aplicar_acao(snake, decision)
-            
             snake.move()
 
-            # Check apple eating
+            '''
+            if not snake.check_collision() and decision in (1, 2):
+                fitness += RECOMPENSA_CURVA
+            '''
+            passos_sem_comer += 1
+            fitness -= PENALIDADE_PASSO
+
+            if snake.check_collision():
+                fitness -= PENALIDADE_COLISAO
+                running = False
+                continue
+
+            distancia_atual = distancia_manhattan(snake.head, apple.position)
+            fitness += RECOMPENSA_APROXIMACAO * (distancia_anterior - distancia_atual)
+
             if snake.check_eat(apple):
+                fitness += RECOMPENSA_MACA
                 snake.length += 1
                 snake.body.append(snake.body[-1])
                 apple.random_position()
-                fitness += 100
-                steps = 0
+                passos_sem_comer = 0
 
-            # encourage shorter games
-            fitness -= 1
-
-            # Check death
-            if snake.check_collision():
-                fitness -= 1000
-                running = False
-
-            if VISUALIZE_TRAINING and genome_id>20000:
+            if VISUALIZE_TRAINING and genome_id > 20000:
                 screen.fill((0, 0, 0))
                 snake.draw(screen)
                 apple.draw(screen)
-                screen.blit(font.render(f'Score: {snake.length}', False, "white"), (0,0))
-                screen.blit(font.render(f'Genome #: {genome_id}', False, "white"), (0,30))
-
+                screen.blit(font.render(f'Score: {snake.length - 2}', False, "white"), (0, 0))
+                screen.blit(font.render(f'Genome #: {genome_id}', False, "white"), (0, 30))
                 for event in pygame.event.get():
                     if event.type == pygame.QUIT:
                         pygame.quit()
                         sys.exit()
                 pygame.display.flip()
-                clock.tick(100) # fps
-            
+                clock.tick(100)
+
+        # Apenas o esgotamento do limite recebe esta penalidade;
+        # colisao no ultimo passo nao deve ser penalizada duas vezes.
+        if running and passos_sem_comer >= LIMITE_SEM_COMER:
+            fitness -= PENALIDADE_LIMITE
+
         genome.fitness = fitness
         FITNESS_DATA.append(fitness)
 
@@ -191,15 +206,33 @@ def load_play(filename):
                 pygame.quit()
                 sys.exit()
         pygame.display.flip()
-        clock.tick(200)
+        clock.tick(300)
 
     print("Replay finished, score:", snake.length - 1)
 
+def contar_nos_ocultos(filename):
+    with open(filename, "rb") as arquivo:
+        vencedor = pickle.load(arquivo)
 
+    ids_saida = set(config.genome_config.output_keys)
+
+    quantidade = sum(
+        1 for id_no in vencedor.nodes
+        if id_no not in ids_saida
+    )
+
+    print(f"Quantidade de nós ocultos: {quantidade}")
 
 # ------------------DO STUFF HERE ----------------
 
 if __name__ == "__main__":
-    #train(300, "winner_1.pkl")
-    #train(400, "winner_2.pkl")
-    load_play("winner_2.pkl")
+    '''fitness = 100 * maça + 0,5 proximidade da maça - 0,05 passo 
+       - 10 colisão - 10 limite de passos atingido 
+    '''
+    #train(50, "winner_1.pkl")
+    #train(100, "winner_2.pkl")
+    #train(200, "winner_3.pkl")
+    train(400, "winner_4.pkl")
+    #load_play("winner_1.pkl")
+    #load_play("winner_2.pkl")
+    #contar_nos_ocultos("winner_1.pkl")
