@@ -2,13 +2,13 @@
 fitness_criterion     = max
 no_fitness_termination = False
 fitness_threshold     = 500000
-pop_size              = 150
-reset_on_extinction   = False
+pop_size              = 100
+reset_on_extinction   = True
 
 [DefaultGenome]
 # node activation options
 activation_default      = tanh
-activation_mutate_rate  = 0.9
+activation_mutate_rate  = 0.0
 activation_options      = tanh
 
 # node aggregation options
@@ -17,7 +17,7 @@ aggregation_mutate_rate = 0.0
 aggregation_options     = sum
 
 # node bias options
-bias_init_mean          = 1.0
+bias_init_mean          = 0.0
 bias_init_stdev         = 1.0
 bias_max_value          = 30.0
 bias_min_value          = -30.0
@@ -27,7 +27,7 @@ bias_replace_rate       = 0.1
 
 # genome compatibility options
 compatibility_disjoint_coefficient = 1.0
-compatibility_weight_coefficient   = 0.5
+compatibility_weight_coefficient   = 1.0
 
 # connection add/remove rates
 conn_add_prob           = 0.5
@@ -41,7 +41,7 @@ feed_forward            = True
 initial_connection      = full
 
 # node add/remove rates
-node_add_prob           = 0.2
+node_add_prob           = 0.25
 node_delete_prob        = 0.2
 
 # network parameters
@@ -68,7 +68,7 @@ weight_mutate_rate      = 0.8
 weight_replace_rate     = 0.1
 
 [DefaultSpeciesSet]
-compatibility_threshold = 3.0
+compatibility_threshold = 3.5
 
 [DefaultStagnation]
 species_fitness_func = max

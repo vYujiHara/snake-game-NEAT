@@ -14,6 +14,38 @@ clock = pygame.time.Clock()
 VISUALIZE_TRAINING = False # True -> training much SLOWER!! Set this to False and then load & see the winner file later.
 FITNESS_DATA = [] # for analytics purposes
 
+class SalvarMelhorPorGeracao(neat.reporting.BaseReporter):
+    def __init__(self, geracoes, pasta_saida="."):
+        self.geracoes = set(geracoes)
+        self.pasta_saida = Path(pasta_saida)
+        self.pasta_saida.mkdir(parents=True, exist_ok=True)
+
+        self.geracao_atual = 0
+        self.melhor_genoma = None
+
+    def start_generation(self, generation):
+        # O NEAT começa a contagem em zero.
+        self.geracao_atual = generation + 1
+
+    def post_evaluate(self, config, population, species, best_genome):
+        # best_genome é o melhor da geração atual.
+        if (
+            self.melhor_genoma is None
+            or best_genome.fitness > self.melhor_genoma.fitness
+        ):
+            self.melhor_genoma = best_genome
+
+        # Salva o melhor encontrado até este ponto do treinamento.
+        if self.geracao_atual in self.geracoes:
+            caminho = self.pasta_saida / f"winner_{self.geracao_atual}.pkl"
+
+            with open(caminho, "wb") as arquivo:
+                pickle.dump(self.melhor_genoma, arquivo)
+
+            print(
+                f"\nMelhor genoma até a geração "
+                f"{self.geracao_atual} salvo em: {caminho}"
+            )
 
 config = neat.Config(neat.DefaultGenome, neat.DefaultReproduction,
                     neat.DefaultSpeciesSet, neat.DefaultStagnation,
@@ -60,12 +92,12 @@ def aplicar_acao(snake, acao):
 def eval_genomes(genomes, config):
     # Fitness acumulado durante a partida e atribuido ao genoma no final.
     RECOMPENSA_MACA = 100.0
-    RECOMPENSA_APROXIMACAO = 0.5
+    RECOMPENSA_APROXIMACAO = 0.2
     # RECOMPENSA_CURVA = 0.02  # Teste
     PENALIDADE_PASSO = 0.05
-    PENALIDADE_COLISAO = 10.0
-    PENALIDADE_LIMITE = 10.0
-    LIMITE_SEM_COMER = 150
+    PENALIDADE_COLISAO = 20.0
+    PENALIDADE_LIMITE = 20.0
+    LIMITE_SEM_COMER = 200
 
     def distancia_manhattan(cabeca, posicao_maca):
         return (abs(cabeca[0] - posicao_maca[0]) +
@@ -135,6 +167,9 @@ def train(generations, filename, analytics = True):
     stats = neat.StatisticsReporter()
     p.add_reporter(stats)
     p.add_reporter(neat.StdOutReporter(True))
+    p.add_reporter(
+        SalvarMelhorPorGeracao([25, 50, 100])
+    )
 
     winner = p.run(eval_genomes, generations) # generations
 
@@ -223,16 +258,18 @@ def contar_nos_ocultos(filename):
 
     print(f"Quantidade de nós ocultos: {quantidade}")
 
-# ------------------DO STUFF HERE ----------------
+
+
 
 if __name__ == "__main__":
     '''fitness = 100 * maça + 0,5 proximidade da maça - 0,05 passo 
        - 10 colisão - 10 limite de passos atingido 
     '''
-    #train(50, "winner_1.pkl")
-    #train(100, "winner_2.pkl")
-    #train(200, "winner_3.pkl")
-    train(400, "winner_4.pkl")
-    #load_play("winner_1.pkl")
-    #load_play("winner_2.pkl")
-    #contar_nos_ocultos("winner_1.pkl")
+    #train(200, "winner_final.pkl")
+    #load_play("winner_25.pkl")
+    #load_play("winner_50.pkl")
+    #load_play("winner_100.pkl")
+    #load_play("winner_final.pkl")
+    contar_nos_ocultos("winner_25.pkl")
+    contar_nos_ocultos("winner_50.pkl")
+    contar_nos_ocultos("winner_final.pkl")
