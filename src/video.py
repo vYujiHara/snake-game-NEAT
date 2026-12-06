@@ -8,7 +8,6 @@ from main import config, get_inputs, aplicar_acao, screen, font, clock
 
 def gravar_video(arquivo_pkl, arquivo_video=None, fps=10,
                  limite_sem_comer=200):
-    """Grava em MP4 uma nova partida controlada pelo genoma salvo."""
     try:
         import cv2
         import numpy as np
@@ -89,7 +88,7 @@ def gravar_video(arquivo_pkl, arquivo_video=None, fps=10,
 
 
 if __name__ == "__main__":
-    gravar_video("winner_50.pkl", "winner_50v2.mp4", fps=30)
+    gravar_video("winner_100.pkl", "winner_100.mp4", fps=400)
     # Para outro genoma, altere a linha acima, por exemplo:
     # gravar_video("winner_50.pkl", "winner_50.mp4", fps=10)
 

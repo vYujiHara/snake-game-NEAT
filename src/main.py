@@ -60,17 +60,16 @@ def get_inputs(snake, apple):
     def perigo(direcao):
         x = head_x + direcao[0]
         y = head_y + direcao[1]
-        # move() retira a cauda antes de verificar colisao.
         return int(x < 0 or x >= WIDTH or y < 0 or y >= HEIGHT
                    or (x, y) in snake.body[:-1])
 
     apple_x, apple_y = apple.position
     return [
         *(perigo(direcao) for direcao in direcoes),
-        int(dy < 0),  # cima
-        int(dy > 0),  # baixo
-        int(dx < 0),  # esquerda
-        int(dx > 0),  # direita
+        int(dy < 0), 
+        int(dy > 0),  
+        int(dx < 0), 
+        int(dx > 0), 
         int(apple_y < head_y),
         int(apple_y > head_y),
         int(apple_x < head_x),
@@ -93,7 +92,6 @@ def eval_genomes(genomes, config):
     # Fitness acumulado durante a partida e atribuido ao genoma no final.
     RECOMPENSA_MACA = 100.0
     RECOMPENSA_APROXIMACAO = 0.2
-    # RECOMPENSA_CURVA = 0.02  # Teste
     PENALIDADE_PASSO = 0.05
     PENALIDADE_COLISAO = 20.0
     PENALIDADE_LIMITE = 20.0
@@ -118,10 +116,6 @@ def eval_genomes(genomes, config):
             aplicar_acao(snake, decision)
             snake.move()
 
-            '''
-            if not snake.check_collision() and decision in (1, 2):
-                fitness += RECOMPENSA_CURVA
-            '''
             passos_sem_comer += 1
             fitness -= PENALIDADE_PASSO
 
@@ -153,8 +147,7 @@ def eval_genomes(genomes, config):
                 pygame.display.flip()
                 clock.tick(100)
 
-        # Apenas o esgotamento do limite recebe esta penalidade;
-        # colisao no ultimo passo nao deve ser penalizada duas vezes.
+        # Limite de passos;
         if running and passos_sem_comer >= LIMITE_SEM_COMER:
             fitness -= PENALIDADE_LIMITE
 
