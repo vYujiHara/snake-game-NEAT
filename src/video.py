@@ -89,8 +89,7 @@ def gravar_video(arquivo_pkl, arquivo_video=None, fps=10,
 
 if __name__ == "__main__":
     gravar_video("winner_100.pkl", "winner_100.mp4", fps=400)
-    # Para outro genoma, altere a linha acima, por exemplo:
-    # gravar_video("winner_50.pkl", "winner_50.mp4", fps=10)
+    #gravar_video("winner_50.pkl", "winner_50.mp4", fps=10)
 
 
 

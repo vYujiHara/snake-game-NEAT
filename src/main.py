@@ -11,8 +11,8 @@ pygame.init()
 font = pygame.font.Font(None, 36)
 clock = pygame.time.Clock()
 
-VISUALIZE_TRAINING = False # True -> training much SLOWER!! Set this to False and then load & see the winner file later.
-FITNESS_DATA = [] # for analytics purposes
+VISUALIZE_TRAINING = False 
+FITNESS_DATA = [] 
 
 class SalvarMelhorPorGeracao(neat.reporting.BaseReporter):
     def __init__(self, geracoes, pasta_saida="."):
@@ -164,7 +164,7 @@ def train(generations, filename, analytics = True):
         SalvarMelhorPorGeracao([25, 50, 100])
     )
 
-    winner = p.run(eval_genomes, generations) # generations
+    winner = p.run(eval_genomes, generations) 
 
     if analytics:
         gen = list(range(len(stats.most_fit_genomes)))
@@ -181,7 +181,7 @@ def train(generations, filename, analytics = True):
 
         df.to_csv("fitness_log_11_entradas.csv", index=False)
 
-    # Save winner to file
+    # Melhor genoma salvo em um arquivo
     with open(filename, "wb") as f:
         pickle.dump(winner, f)
 
@@ -192,7 +192,6 @@ def load_play(filename):
     with open(filename, "rb") as f:
         winner = pickle.load(f)
 
-    # Rebuild network from genome
     net = neat.nn.FeedForwardNetwork.create(winner, config)
 
     snake = Snake()
@@ -215,15 +214,12 @@ def load_play(filename):
 
         if snake.check_collision():
             running = False
-
-        # draw stuff
         
         screen.fill((0, 0, 0))
         snake.draw(screen)
         apple.draw(screen)
         screen.blit(font.render(f'Score: {snake.length}', False, "white"), (10,0))
 
-        # draw grid (optional)
         for x in range(0, WIDTH, SQUARE_SIZE):
             pygame.draw.line(screen, (50, 50, 50), (x, 0), (x, HEIGHT))
         for y in range(0, HEIGHT, SQUARE_SIZE):

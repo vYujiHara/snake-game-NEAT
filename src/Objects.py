@@ -18,7 +18,7 @@ class Snake:
             else:
                 self.body.append((x, y))
         self.length = starting_length
-        self.direction = (SQUARE_SIZE, 0)  # Moving right initially
+        self.direction = (SQUARE_SIZE, 0)
 
         self.head = self.body[0]
 
@@ -26,12 +26,10 @@ class Snake:
         head_x, head_y = self.body[0]
         new_head = (head_x + self.direction[0], head_y + self.direction[1])
         self.body.insert(0, new_head)
-        self.body.pop()  # Remove the tail segment
-
+        self.body.pop() 
         self.head = (self.body[0])
 
     def decode_direction(self, new_dir):
-        # UDLR
         if new_dir == 0:
             return (0, -SQUARE_SIZE)
         elif new_dir == 1: 
@@ -98,10 +96,9 @@ class Snake:
                 x += d[0]
                 y += d[1]
 
-                #hit snake
                 if (x, y) in self.body[1:] or x < 0 or x >= WIDTH or y < 0 or y >= HEIGHT:
                     break
-            # change these to be divided by SQUARE_SIZE (optional)
+
             if i==0 or i==1:
                 dangers.append(dist/SQUARE_SIZE)
             else:
@@ -114,7 +111,7 @@ class Snake:
         local_body = []
         for dy in range(-SQUARE_SIZE*n, SQUARE_SIZE*(n+1), SQUARE_SIZE):
             for dx in range(-SQUARE_SIZE*n, SQUARE_SIZE*(n+1), SQUARE_SIZE):
-                if dx == 0 and dy == 0:  # Skip head position
+                if dx == 0 and dy == 0:
                     continue
                 
                 check_pos = (head_x + dx, head_y + dy)
@@ -137,12 +134,11 @@ class Snake:
    
 
     def one_hot_tail_dir(self):
-        # Map direction tuples to one-hot vectors
         direction_map = {
-            (0, -SQUARE_SIZE): [0, 1, 0, 0],  # Up
-            (0, SQUARE_SIZE):  [1, 0, 0, 0],  # Down  
-            (-SQUARE_SIZE, 0): [0, 0, 0, 1],  # Left
-            (SQUARE_SIZE, 0):  [0, 0, 1, 0],  # Right
+            (0, -SQUARE_SIZE): [0, 1, 0, 0],  # Cima
+            (0, SQUARE_SIZE):  [1, 0, 0, 0],  # Baixo  
+            (-SQUARE_SIZE, 0): [0, 0, 0, 1],  # Esquerda
+            (SQUARE_SIZE, 0):  [0, 0, 1, 0],  # Direita
         }
         
         return direction_map.get(self.direction, [0, 0, 0, 0])

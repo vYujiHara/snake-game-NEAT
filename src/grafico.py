@@ -7,7 +7,6 @@ import matplotlib.pyplot as plt
 def gerar_grafico(nome_csv):
     pasta_script = os.path.dirname(os.path.abspath(__file__))
 
-    # Procura o CSV nessa mesma pasta
     caminho_csv = os.path.join(pasta_script, nome_csv)
 
     dados = pd.read_csv(caminho_csv)

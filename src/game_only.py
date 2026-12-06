@@ -24,7 +24,6 @@ clock = pygame.time.Clock()
 
 running = True
 while running:
-    # !! THIS BEFORE EVERYTHING ELSE
     if snake.check_collision():
         print("Game Over")
         running = False
@@ -40,8 +39,6 @@ while running:
     # draw snake
     snake.draw(screen)
     apple.draw(screen)
-
-    #print('Wall: ', snake.see_wall(), 'Body: ', snake.see_body(), 'Apple: ', snake.see_apple(apple), 'Dir:', tuple(d/SQUARE_SIZE for d in snake.direction))
     
     
     if snake.check_eat(apple):
@@ -65,16 +62,16 @@ while running:
                 running = False
             elif event.key == K_UP:
                 snake.turn_w_signal(0)
-                #snake.turn((0, -SQUARE_SIZE))
+
             elif event.key == K_DOWN:
                 snake.turn_w_signal(1)
-                #snake.turn((0, SQUARE_SIZE))
+  
             elif event.key == K_LEFT:
                 snake.turn_w_signal(2)
-                #snake.turn((-SQUARE_SIZE, 0))
+        
             elif event.key == K_RIGHT:
                 snake.turn_w_signal(3)
-                #snake.turn((SQUARE_SIZE, 0))
+        
 
     pygame.display.flip()
     clock.tick(30)
